@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 학교 보드게임 대여소</title>
+<style>
+:root{--b:#6c7cf0;--bl:#eef0ff;--t:#2b2f45;--m:#7b8099;--ok:#2fa36b;--no:#e5534b}
+*{box-sizing:border-box}body{margin:0;background:#f7f8ff;color:var(--t);font:15px/1.5 system-ui,"Noto Sans KR","Malgun Gothic",sans-serif}
+header{background:#fff;box-shadow:0 2px 12px #6c7cf01f;position:sticky;top:0;z-index:5}
+h1{font-size:18px;margin:4px 0 8px}h2{margin:8px 0}h3{margin:18px 0 8px}
+.wrap{max-width:960px;margin:auto;padding:12px 14px}
+nav,.tabs{display:flex;gap:6px;overflow-x:auto}
+nav button,.tabs button{border:0;background:var(--bl);color:var(--b);padding:8px 14px;border-radius:20px;font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}
+nav .on,.tabs .on{background:var(--b);color:#fff}
+.card{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 4px 16px #6c7cf01a}
+.hero{background:linear-gradient(135deg,#e6e9ff,#f1e8ff);border-radius:20px;padding:22px;margin:10px 0}
+.btn{border:0;background:var(--b);color:#fff;padding:9px 16px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--bl);color:var(--b)}.btn.big{width:100%;padding:12px;margin-top:10px}.btn:disabled{opacity:.5;cursor:wait}
+.btn.no,.no{color:var(--no)}.ok{color:var(--ok)}.m{color:var(--m);font-size:13px}
+input,select,textarea{width:100%;padding:9px;border:1px solid #d9dcf0;border-radius:10px;font:inherit;background:#fff}
+input[type=checkbox]{width:auto}label{display:block;font-size:13px;color:var(--m);margin:8px 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.bar>*{flex:1 1 140px;margin:0}.bar .btn{flex:0 0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.gc{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px #6c7cf01a;cursor:pointer}
+.gc img,.ph{width:100%;height:130px;object-fit:cover;display:block}.ph{display:grid;place-items:center;font-size:40px;background:var(--bl)}
+.gb{padding:10px 12px}.gb p{margin:4px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chip{background:var(--bl);color:var(--b);border-radius:12px;padding:2px 9px;font-size:12px;font-weight:600}
+.chip.ok,.s-승인,.s-반납완료{background:#e3f6ec;color:var(--ok)}.chip.no,.s-거절,.s-취소,.s-만료,.s-미수령{background:#fde8e6;color:var(--no)}.s-대여중{background:#fff3d6;color:#b7791f}
+.sp{display:flex;justify-content:space-between;gap:8px;align-items:center}.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.card p{margin:4px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.st{background:#fff;border-radius:14px;padding:12px;text-align:center;box-shadow:0 4px 16px #6c7cf01a}.st b{display:block;font-size:24px;color:var(--b)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2b2f45;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;z-index:30}
+#toast.show{opacity:1}#toast.bad{background:var(--no)}
+#ld{position:fixed;top:0;left:0;right:0;background:var(--b);color:#fff;text-align:center;font-size:12px;padding:3px;z-index:20}
+.md{position:fixed;inset:0;background:#2b2f4566;display:grid;place-items:center;z-index:10;padding:14px}.md[hidden],#ld[hidden]{display:none}
+.mb{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:440px;max-height:90vh;overflow:auto}.mb img{width:100%;border-radius:12px}
+.okc{border:2px solid #bfe9d2}
+</style></head><body>
+<header><div class="wrap"><h1>🎲 우리 학교 보드게임 대여소</h1><nav id="nav"></nav></div></header>
+<main class="wrap" id="app"></main>
+<div id="toast"></div><div id="ld" hidden>처리 중…</div><div id="md" class="md" hidden></div>
+<script>
+// 기존 Google Apps Script 웹앱 주소
+const API='https://script.google.com/macros/s/AKfycbznQ5r9Zt9sV6-whOJ32PCeo-c8Q9MpGXCg73LM0djE32v1eFIejEI_CzxqizRcAZyU/exec';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V=[['home','홈'],['games','보드게임'],['reserve','예약하기'],['mine','내 예약'],['admin','관리자']];
+const VIEWS={},AV={},acts={};let CFG,GAMES=[],ADMIN=null,cur='home',as='dash',pick='',ln=0;
+const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---- 통신: Apps Script 안에서는 google.script.run, GitHub Pages 등 외부에서는 POST(JSON) ---- */
+function rpc(fn,...a){
+  const g=window.google&&google.script&&google.script.run;
+  return new Promise((ok,no)=>{
+    if(g)g.withSuccessHandler(ok).withFailureHandler(e=>no(new Error(e&&e.message||'통신 오류')))[fn](...a);
+    else fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a})}).then(r=>r.json()).then(ok,()=>no(new Error('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.')));
+  }).then(r=>{if(!r||!r.ok)throw new Error(r&&r.error||'요청에 실패했어요.');return r.data});
+}
+const adm=(fn,...a)=>rpc(fn,...a,ADMIN||'');   // 관리자 권한은 서버가 검증
+const load=d=>{ln+=d;$('#ld').hidden=ln<=0};
+async function run(b,fn,ok){if(b){if(b.disabled)return;b.disabled=true}load(1);try{const r=await fn();ok&&toast(ok);return r}catch(e){toast(e.message,1)}finally{load(-1);if(b)b.disabled=false}}
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.className=bad?'bad show':'show';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3500)}
+const modal=h=>{$('#md').innerHTML=`<div class="mb">${h}</div>`;$('#md').hidden=false},close=()=>$('#md').hidden=true;
+
+function renderNav(){$('#nav').innerHTML=V.map(([k,n])=>`<button class="${k===cur?'on':''}" data-a="go" data-v="${k}">${n}</button>`).join('')}
+async function go(v){cur=v;renderNav();$('#app').innerHTML='<p class="m">불러오는 중…</p>';scrollTo(0,0);
+  try{await VIEWS[v]()}catch(e){$('#app').innerHTML=`<div class="card"><b>불러오지 못했어요</b><p>${esc(e.message)}</p><button class="btn" data-a="go" data-v="${v}">다시 시도</button></div>`}}
+
+/* ---- 공통 조각 ---- */
+const players=g=>g.minPlayers===g.maxPlayers?g.minPlayers:g.minPlayers+'~'+g.maxPlayers;
+const img=g=>g.imageUrl?`<img src="${esc(g.imageUrl)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=ph>🎲</div>'">`:'<div class="ph">🎲</div>';
+const card=g=>`<div class="gc" data-a="detail" data-id="${esc(g.gameId)}">${img(g)}<div class="gb"><b>${esc(g.name)}</b><p class="m">${esc(g.description.slice(0,50))}</p><div class="chips"><span class="chip">👥 ${players(g)}명</span>${g.available&&g.quantity?'<span class="chip ok">예약 가능</span>':'<span class="chip no">대여 불가</span>'}</div></div></div>`;
+const guide=()=>`<h3>예약 및 이용 안내</h3><div class="card"><p>① 대여일 <b>전날 ${CFG.reservationDeadlineTime}</b>까지 예약해요. (당일 예약 불가)</p><p>② 취소는 대여일 <b>전날까지</b> 가능해요.</p><p>③ 아침에 받아서 점심시간에 교실에서 자유롭게 즐겨요.</p><p>④ <b>${CFG.returnDeadlineTime}</b>까지 보드게임 반납함에 넣어 주세요. 구성품은 방과 후 학생회가 확인해요.</p></div>`;
+const ID=()=>`<div class="row"><label>학년<select id="gr">${[1,2,3].map(n=>`<option>${n}</option>`).join('')}</select></label><label>반<input id="cl" type="number" min="1" max="30" inputmode="numeric"></label><label>번호<input id="nu" type="number" min="1" max="60" inputmode="numeric"></label><label>이름<input id="nm" maxlength="30"></label></div>`;
+function fillMe(){const m=ls.get('me');if(m.g)$('#gr').value=m.g;$('#cl').value=m.c||'';$('#nu').value=m.n||'';$('#nm').value=m.name||''}
+function ident(){const g=$('#gr').value,c=+$('#cl').value,n=+$('#nu').value,name=$('#nm').value.trim();
+  if(!(c>0&&n>0&&name))throw new Error('학년·반·번호·이름을 모두 입력해 주세요.');
+  ls.set('me',{g,c,n,name});return{sid:g+String(c).padStart(2,'0')+String(n).padStart(2,'0'),name}} // 예: 1학년 3반 5번 → 10305
+const hm=s=>String(s||'').slice(5,16);
+const rcard=(r,a)=>`<div class="card"><div class="sp"><b>${esc(r.gameName)}</b><span class="chip s-${esc(r.status)}">${esc(r.status)}</span></div><p class="m">대여일 ${r.rentalDate}${a?` · ${esc(r.studentName)} (${esc(r.studentId)})`:''}</p>${r.rentedAt?`<p>대여 ${hm(r.rentedAt)} · 반납 기한 ${hm(r.dueAt)}</p>`:''}${r.returnedAt?`<p>반납 ${hm(r.returnedAt)}${r.isLate?' (늦음)':''} · 구성품 ${esc(r.conditionStatus)}</p>`:''}${r.adminNote?`<p class="m">메모: ${esc(r.adminNote)}</p>`:''}<div class="acts">${a?admBtns(r):r.canCancel?`<button class="btn ghost" data-a="cancel" data-id="${esc(r.reservationId)}">예약 취소</button>`:''}</div></div>`;
+
+/* ---- 홈 ---- */
+VIEWS.home=async()=>{const[st,gs]=await Promise.all([rpc('getDateStatus',CFG.today),rpc('listGames')]);GAMES=gs;const tot=st.games.reduce((s,g)=>s+g.reserved,0);
+  $('#app').innerHTML=`<section class="hero"><h2>점심시간엔 보드게임! 🧩</h2><p>전날 ${CFG.reservationDeadlineTime}까지 예약하고, 아침에 받아 교실에서 즐겨요.</p><button class="btn" data-a="go" data-v="reserve">예약하기</button></section>
+  <h3>오늘의 예약 현황 <span class="m">${CFG.today}</span></h3><div class="card">${tot?`오늘 예약·대여 <b>${tot}건</b>`:'오늘은 예약이 없어요.'}<div class="chips">${st.games.filter(g=>g.reserved).map(g=>`<span class="chip">${esc(g.name)} ${g.reserved}/${g.quantity}</span>`).join('')}</div></div>
+  <h3>이용 가능한 보드게임</h3><div class="grid">${gs.filter(g=>g.available&&g.quantity>0).slice(0,6).map(card).join('')||'<p class="m">아직 등록된 게임이 없어요.</p>'}</div>${guide()}`};
+
+/* ---- 보드게임 목록 ---- */
+VIEWS.games=async()=>{GAMES=await rpc('listGames');$('#app').innerHTML=`<h2>보드게임</h2><div class="bar"><input id="q" placeholder="게임 이름·설명 검색"><select id="pc"><option value="">인원 전체</option>${[2,3,4,5,6,7,8].map(n=>`<option>${n}</option>`).join('')}</select><label><input type="checkbox" id="av"> 예약 가능만</label></div><div class="grid" id="gl"></div>`;filt()};
+function filt(){const q=$('#q').value.trim().toLowerCase(),n=+$('#pc').value,a=$('#av').checked;
+  $('#gl').innerHTML=GAMES.filter(g=>(!q||(g.name+g.description).toLowerCase().includes(q))&&(!n||g.minPlayers<=n&&n<=g.maxPlayers)&&(!a||g.available&&g.quantity>0)).map(card).join('')||'<p class="m">조건에 맞는 게임이 없어요.</p>'}
+acts.detail=b=>{const g=GAMES.find(x=>x.gameId===b.dataset.id);if(!g)return;
+  modal(`<h3>${esc(g.name)}</h3>${img(g)}<p style="white-space:pre-wrap">${esc(g.description)||'설명이 없어요.'}</p><p>👥 권장 ${players(g)}명 · 📦 보유 ${g.quantity}개</p><p class="m">날짜별 남은 수량은 예약 화면에서 볼 수 있어요.</p><div class="acts">${g.available&&g.quantity?`<button class="btn" data-a="pickres" data-id="${esc(g.gameId)}">이 게임 예약하기</button>`:''}<button class="btn ghost" data-a="close">닫기</button></div>`)};
+acts.pickres=b=>{pick=b.dataset.id;close();go('reserve')};
+
+/* ---- 예약하기 ---- */
+VIEWS.reserve=async()=>{const ds=await rpc('getReservableDates');
+  $('#app').innerHTML=`<h2>예약하기</h2><div class="card">${ID()}<label>대여 희망 날짜<select id="dt"><option value="">날짜 선택</option>${ds.map(d=>`<option value="${d.date}" ${d.open?'':'disabled'}>${d.date.slice(5)} (${d.weekday})${d.open?'':' - '+esc(d.reason)}</option>`).join('')}</select></label><label>보드게임<select id="gm" disabled><option>날짜를 먼저 선택하세요</option></select></label><button class="btn big" data-a="submit">예약 신청</button><p class="m">마감: 대여일 전날 ${CFG.reservationDeadlineTime} · 대여일 당일 예약 불가</p></div><div id="done"></div>`;fillMe()};
+async function loadGames(){const d=$('#dt').value,gm=$('#gm');
+  if(!d){gm.disabled=true;gm.innerHTML='<option>날짜를 먼저 선택하세요</option>';return}
+  const st=await run(null,()=>rpc('getDateStatus',d));if(!st)return;
+  gm.disabled=false;gm.innerHTML='<option value="">보드게임 선택</option>'+st.games.filter(g=>g.available).map(g=>`<option value="${esc(g.gameId)}" ${g.remaining?'':'disabled'}>${esc(g.name)} (남은 ${g.remaining}/${g.quantity})</option>`).join('');
+  if(pick&&[...gm.options].some(o=>o.value===pick&&!o.disabled))gm.value=pick;pick=''}
+acts.submit=async b=>{let m;try{m=ident()}catch(e){return toast(e.message,1)}
+  const d=$('#dt').value,gid=$('#gm').value;if(!d||!gid)return toast('날짜와 보드게임을 선택해 주세요.',1);
+  const r=await run(b,()=>rpc('createReservation',{studentId:m.sid,studentName:m.name,gameId:gid,rentalDate:d}));
+  if(r){$('#done').innerHTML=`<div class="card okc"><h3>🎉 예약 신청 완료!</h3><p><b>${esc(r.gameName)}</b> · ${r.rentalDate}</p><p>상태: <span class="chip s-${esc(r.status)}">${esc(r.status)}</span> ${r.status==='대기'?'학생회가 승인하면 확정돼요.':'예약이 확정됐어요.'}</p><p class="m">대여일 아침에 받아서 ${CFG.returnDeadlineTime}까지 반납함에 넣어 주세요. '내 예약'에서 확인·취소할 수 있어요.</p></div>`;loadGames()}};
+
+/* ---- 내 예약 ---- */
+VIEWS.mine=async()=>{$('#app').innerHTML=`<h2>내 예약 확인</h2><div class="card">${ID()}<button class="btn big" data-a="lookup">예약 조회</button></div><div id="ml"></div>`;fillMe()};
+acts.lookup=async b=>{let m;try{m=ident()}catch(e){return toast(e.message,1)}
+  const l=await run(b,()=>rpc('getMyReservations',m.sid,m.name));if(l)$('#ml').innerHTML=l.map(r=>rcard(r)).join('')||'<p class="m">예약 내역이 없어요.</p>'};
+acts.cancel=async b=>{if(!confirm('이 예약을 취소할까요?'))return;let m;try{m=ident()}catch(e){return toast(e.message,1)}
+  const r=await run(b,()=>rpc('cancelReservation',b.dataset.id,m.sid,m.name),'예약을 취소했어요.');if(r)acts.lookup(null)};
+
+/* ---- 관리자 ---- */
+VIEWS.admin=async()=>{if(ADMIN===null){const r=await rpc('checkAdmin','').catch(()=>null);if(r&&r.isAdmin)ADMIN=''}
+  if(ADMIN===null)return $('#app').innerHTML=`<div class="card"><h2>관리자 로그인</h2><p class="m">학생회 관리자 코드를 입력하세요. 권한은 서버에서 확인해요.</p><input id="ak" type="password" autocomplete="off"><button class="btn big" data-a="login">로그인</button></div>`;
+  sub()};
+acts.login=async b=>{const r=await run(b,()=>rpc('checkAdmin',$('#ak').value));if(r&&r.isAdmin){ADMIN=$('#ak').value;go('admin')}else if(r)toast('관리자 코드가 올바르지 않아요.',1)};
+acts.logout=()=>{ADMIN=null;go('home')};
+acts.sub=b=>sub(b.dataset.t);
+async function sub(t){as=t||as;const T=[['dash','요약'],['resv','예약'],['rent','대여·반납'],['games','게임·재고']];
+  $('#app').innerHTML=`<div class="tabs">${T.map(([k,n])=>`<button class="${k===as?'on':''}" data-a="sub" data-t="${k}">${n}</button>`).join('')}<button data-a="logout">로그아웃</button></div><div id="ab"><p class="m">불러오는 중…</p></div>`;
+  try{await AV[as]()}catch(e){$('#ab').innerHTML=`<div class="card">${esc(e.message)}</div>`}}
+const refresh=()=>as==='resv'?acts.rsearch(null):as==='rent'?acts.lsearch(null):AV[as]();
+
+AV.dash=async()=>{const[d,o]=await Promise.all([adm('adminGetDashboard'),adm('adminListOverdue')]);
+  $('#ab').innerHTML=`<div class="stats">${[['승인 대기',d.pendingApprovals],['오늘 수령',d.todayPickups],['대여 중',d.rentedOut],['미반납',d.overdue],['구성품 확인 대기',d.pendingChecks],['내일 예약',d.tomorrowReservations]].map(([n,v])=>`<div class="st"><b>${v}</b><span class="m">${n}</span></div>`).join('')}</div><h3>미반납 내역</h3>${o.map(r=>`<div class="card"><b>${esc(r.gameName)}</b> · ${esc(r.studentName)} (${esc(r.studentId)})<p class="no">기한 ${hm(r.dueAt)} · ${r.overdueMinutes}분 지남</p></div>`).join('')||'<p class="m">미반납 내역이 없어요 👍</p>'}`};
+
+AV.resv=async()=>{$('#ab').innerHTML=`<div class="bar"><input id="fd" type="date"><select id="fs"><option value="">상태 전체</option>${['대기','승인','대여중','반납완료','거절','취소','미수령','만료'].map(s=>`<option>${s}</option>`).join('')}</select><input id="fk" placeholder="이름·학번·게임 검색"><button class="btn" data-a="rsearch">검색</button></div><div id="rl"></div>`;await acts.rsearch(null)};
+acts.rsearch=async b=>{const l=await run(b,()=>adm('adminListReservations',{date:$('#fd').value,status:$('#fs').value,keyword:$('#fk').value.trim()}));if(l)$('#rl').innerHTML=l.map(r=>rcard(r,1)).join('')||'<p class="m">예약이 없어요.</p>'};
+const admBtns=r=>{const i=`data-id="${esc(r.reservationId)}"`;return r.status==='대기'?`<button class="btn" data-a="ap" ${i}>승인</button><button class="btn ghost" data-a="rj" ${i}>거절</button>`:r.status==='승인'?`<button class="btn" data-a="co" ${i} data-d="${r.rentalDate}">대여 완료</button><button class="btn ghost" data-a="rj" ${i}>거절/취소</button>`:r.status==='대여중'?`<button class="btn" data-a="rt" data-id="${esc(r.rentalId)}">반납 완료</button>`:''};
+acts.ap=async b=>{await run(b,()=>adm('adminApproveReservation',b.dataset.id),'승인했어요.');refresh()};
+acts.rj=async b=>{const n=prompt('거절/취소 사유를 입력하세요. (학생에게 보여요)');if(n===null)return;await run(b,()=>adm('adminRejectReservation',b.dataset.id,n),'처리했어요.');refresh()};
+acts.co=async b=>{const late=b.dataset.d<CFG.today;if(late&&!confirm('대여일이 지난 예약이에요. 그래도 대여 처리할까요?'))return;await run(b,()=>adm('adminCheckoutRental',b.dataset.id,{force:late}),'대여 처리했어요.');refresh()};
+acts.rt=async b=>{await run(b,()=>adm('adminReturnRental',b.dataset.id,{}),'반납 처리했어요.');refresh()};
+
+AV.rent=async()=>{$('#ab').innerHTML=`<div class="bar"><select id="ls"><option value="">전체</option><option value="out">대여 중</option><option value="chk">구성품 확인 대기</option></select><input id="lk" placeholder="이름·학번·게임 검색"><button class="btn" data-a="lsearch">검색</button></div><div id="ll"></div>`;await acts.lsearch(null)};
+acts.lsearch=async b=>{const v=$('#ls').value,f={keyword:$('#lk').value.trim()};if(v==='out')f.status='대여중';if(v==='chk')f.needsCheck=true;
+  const l=await run(b,()=>adm('adminListRentals',f));if(l)$('#ll').innerHTML=l.map(r=>`<div class="card"><div class="sp"><b>${esc(r.gameName)}</b><span class="chip ${r.overdue?'no':''}">${r.overdue?'미반납':esc(r.status)}</span></div><p>${esc(r.studentName)} (${esc(r.studentId)}) · ${r.rentalDate}</p><p class="m">기한 ${hm(r.dueAt)}${r.returnedAt?` · 반납 ${hm(r.returnedAt)}${r.isLate?' (늦음)':''}`:''}</p>${r.conditionStatus?`<p>구성품: <b>${esc(r.conditionStatus)}</b> ${esc(r.conditionNote)}</p>`:''}<div class="acts">${r.status==='대여중'?`<button class="btn" data-a="rt" data-id="${esc(r.rentalId)}">반납 완료</button>`:r.status==='반납완료'?['정상','분실','훼손'].map(c=>`<button class="btn ghost" data-a="cond" data-c="${c}" data-id="${esc(r.rentalId)}">${c}</button>`).join(''):''}</div></div>`).join('')||'<p class="m">기록이 없어요.</p>'};
+acts.cond=async b=>{let n='';if(b.dataset.c!=='정상'){n=prompt(b.dataset.c+' 내용을 입력하세요. (예: 주사위 1개)');if(!n)return}await run(b,()=>adm('adminRecordCondition',b.dataset.id,b.dataset.c,n),'기록했어요.');refresh()};
+
+AV.games=async()=>{GAMES=await rpc('listGames');$('#ab').innerHTML=`<div class="acts"><button class="btn" data-a="gform">＋ 게임 등록</button></div>${GAMES.map(g=>`<div class="card"><div class="sp"><b>${esc(g.name)}</b><label><input type="checkbox" data-a="tg" data-id="${esc(g.gameId)}" ${g.available?'checked':''}> 대여 가능</label></div><div class="acts">재고 <input type="number" min="0" max="99" value="${g.quantity}" id="q${esc(g.gameId)}" style="width:70px"><button class="btn ghost" data-a="stock" data-id="${esc(g.gameId)}">저장</button><button class="btn ghost" data-a="gform" data-id="${esc(g.gameId)}">수정</button><button class="btn ghost no" data-a="gdel" data-id="${esc(g.gameId)}">삭제</button></div></div>`).join('')||'<p class="m">등록된 게임이 없어요.</p>'}`};
+acts.tg=async b=>{const r=await run(null,()=>adm('adminSetGameAvailability',b.dataset.id,b.checked),'변경했어요.');if(!r)AV.games()};
+acts.stock=b=>run(b,()=>adm('adminSetStock',b.dataset.id,$('#q'+b.dataset.id).value),'재고를 저장했어요.');
+acts.gdel=async b=>{if(!confirm('이 보드게임을 삭제할까요?'))return;if(await run(b,()=>adm('adminDeleteGame',b.dataset.id),'삭제했어요.'))AV.games()};
+acts.gform=b=>{const g=GAMES.find(x=>x.gameId===b.dataset.id)||{gameId:'',name:'',description:'',imageUrl:'',minPlayers:2,maxPlayers:4,quantity:1,available:true};
+  modal(`<h3>${g.gameId?'게임 수정':'게임 등록'}</h3><input type="hidden" id="gi" value="${esc(g.gameId)}"><label>이름<input id="gn" value="${esc(g.name)}"></label><label>설명 (플레이 시간 등도 여기에 적어요)<textarea id="gd" rows="3">${esc(g.description)}</textarea></label><label>이미지 주소 (https://…)<input id="gu" value="${esc(g.imageUrl)}"></label><div class="row"><label>최소 인원<input id="g1" type="number" value="${g.minPlayers}"></label><label>최대 인원<input id="g2" type="number" value="${g.maxPlayers}"></label><label>보유 수량<input id="g3" type="number" value="${g.quantity}"></label></div><label><input type="checkbox" id="g4" ${g.available?'checked':''}> 대여 가능</label><div class="acts"><button class="btn" data-a="gsave">저장</button><button class="btn ghost" data-a="close">취소</button></div>`)};
+acts.gsave=async b=>{const g={gameId:$('#gi').value,name:$('#gn').value,description:$('#gd').value,imageUrl:$('#gu').value,minPlayers:$('#g1').value,maxPlayers:$('#g2').value,quantity:$('#g3').value,available:$('#g4').checked};
+  if(await run(b,()=>adm('adminSaveGame',g),'저장했어요.')){close();AV.games()}};
+acts.go=b=>go(b.dataset.v);acts.close=close;
+
+/* ---- 이벤트 / 시작 ---- */
+document.addEventListener('click',e=>{if(e.target.id==='md')return close();const b=e.target.closest('[data-a]');if(b&&acts[b.dataset.a])acts[b.dataset.a](b)});
+document.addEventListener('input',e=>{if(cur==='games'&&e.target.closest('.bar'))filt()});
+document.addEventListener('change',e=>{if(e.target.id==='dt')loadGames()});
+(async()=>{renderNav();try{CFG=await rpc('getAppConfig')}catch(e){$('#app').innerHTML=`<div class="card"><h3>서버에 연결하지 못했어요</h3><p>${esc(e.message)}</p><button class="btn" onclick="location.reload()">다시 시도</button></div>`;return}go('home')})();
+</script></body></html>
