@@ -19,7 +19,7 @@
       --accent-amber: #f59e0b;
       --accent-amber-bg: #fffbeb;
       --accent-rose: #ef4444;
-      --accent-rose-bg: #fef2f2;
+      --accent-rose-bg: #fef2e2;
       --text-main: #1e293b;
       --text-sub: #64748b;
       --border: #e2e8f0;
@@ -46,7 +46,6 @@
       flex-direction: column;
     }
 
-    /* 헤더 & 네비게이션 */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -138,7 +137,6 @@
       color: #ffffff;
     }
 
-    /* 메인 컨테이너 */
     main {
       max-width: 1120px;
       width: 100%;
@@ -155,7 +153,6 @@
       display: block;
     }
 
-    /* 공통 카드 & 패널 */
     .card {
       background: var(--surface);
       border-radius: var(--radius-lg);
@@ -196,7 +193,6 @@
       flex-wrap: wrap;
     }
 
-    /* 버튼 */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -269,7 +265,6 @@
       border-radius: 8px;
     }
 
-    /* 그리드 & 통계 */
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -304,7 +299,6 @@
       margin-top: 4px;
     }
 
-    /* 이용 규칙 박스 */
     .rules-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -335,7 +329,6 @@
       margin-bottom: 4px;
     }
 
-    /* 섹션 헤더 */
     .section-head {
       display: flex;
       flex-wrap: wrap;
@@ -351,7 +344,6 @@
       color: var(--text-main);
     }
 
-    /* 검색 & 필터 바 */
     .filter-bar {
       display: flex;
       flex-wrap: wrap;
@@ -383,7 +375,6 @@
       min-width: 180px;
     }
 
-    /* 보드게임 카드 그리드 */
     .games-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
@@ -502,7 +493,6 @@
       flex: 1;
     }
 
-    /* 폼 레이아웃 */
     .form-card {
       max-width: 620px;
       margin: 0 auto;
@@ -536,7 +526,6 @@
       width: 100%;
     }
 
-    /* 예약 내역 카드 */
     .res-list {
       display: flex;
       flex-direction: column;
@@ -579,7 +568,6 @@
       font-weight: 700;
     }
 
-    /* 관리자 서브탭 & 테이블 */
     .admin-subtabs {
       display: flex;
       flex-wrap: wrap;
@@ -641,7 +629,6 @@
       gap: 5px;
     }
 
-    /* 알림 배너 / 토스트 / 로딩 */
     .alert-box {
       padding: 13px 16px;
       border-radius: var(--radius-sm);
@@ -699,7 +686,6 @@
       to { transform: rotate(360deg); }
     }
 
-    /* 모달 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -811,7 +797,6 @@
         </div>
       </div>
 
-      <!-- 오늘의 현황 요약 -->
       <div class="grid-3">
         <div class="stat-card">
           <div class="stat-label">📅 오늘 날짜 (<span id="homeTodayDate">-</span>)</div>
@@ -830,7 +815,6 @@
         </div>
       </div>
 
-      <!-- 예약 및 이용 안내 -->
       <div class="card" style="margin-bottom: 24px;">
         <div class="section-head" style="margin-bottom:6px;">
           <h2 class="section-title">📌 예약 및 이용 규칙 안내</h2>
@@ -864,7 +848,6 @@
         </div>
       </div>
 
-      <!-- 이용 가능한 보드게임 미리보기 -->
       <div class="section-head">
         <h2 class="section-title">✨ 이용 가능한 보드게임</h2>
         <button class="btn btn-soft btn-sm" onclick="switchTab('games')">전체 보기 →</button>
@@ -991,7 +974,6 @@
 
     <!-- ⑤ 관리자 화면 -->
     <section id="sec-admin" class="section">
-      <!-- 관리자 로그인 박스 -->
       <div id="adminLoginBox" class="card form-card">
         <h2 class="section-title" style="margin-bottom:6px;">🔐 학생회 관리자 인증</h2>
         <p style="font-size:0.86rem; color:var(--text-sub); margin-bottom:16px;">
@@ -1007,7 +989,6 @@
         </form>
       </div>
 
-      <!-- 관리자 대시보드 -->
       <div id="adminDashboard" style="display:none;">
         <div class="section-head">
           <div>
@@ -1028,7 +1009,6 @@
           <button class="subtab-btn" data-sub="games" onclick="switchAdminSubtab('games')">🎲 보드게임/재고 관리</button>
         </div>
 
-        <!-- 서브탭 1: 예약 관리 -->
         <div id="admin-sub-reservations" class="admin-sub">
           <div class="filter-bar">
             <input type="date" id="admResDate" class="input" style="max-width:170px;" onchange="loadAdminReservations()" />
@@ -1061,7 +1041,6 @@
           </div>
         </div>
 
-        <!-- 서브탭 2: 대여/반납 및 구성품 점검 -->
         <div id="admin-sub-rentals" class="admin-sub" style="display:none;">
           <div class="filter-bar">
             <input type="date" id="admRentDate" class="input" style="max-width:170px;" onchange="loadAdminRentals()" />
@@ -1097,7 +1076,6 @@
           </div>
         </div>
 
-        <!-- 서브탭 3: 미반납 내역 -->
         <div id="admin-sub-overdue" class="admin-sub" style="display:none;">
           <div class="alert-box alert-warn">
             현재 대여 중이며 아직 반납 완료 처리되지 않은 모든 내역입니다. 마감 시각(13:25)이 지난 건은 빨간색으로 표시됩니다.
@@ -1119,7 +1097,6 @@
           </div>
         </div>
 
-        <!-- 서브탭 4: 보드게임 등록/수정/삭제 & 재고 관리 -->
         <div id="admin-sub-games" class="admin-sub" style="display:none;">
           <div class="section-head">
             <h3 style="font-size:1.05rem;">등록된 보드게임 및 재고</h3>
@@ -1254,16 +1231,16 @@
 
   <script>
     /* ============================================================
-     *  백엔드 설정 및 API 통신 모듈
+     *  백엔드 설정 및 API 통신 모듈 (로컬 캐시 + 단일 통합 조회 최적화)
      * ============================================================ */
     const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbyr8uclMl0Wfg0VqCeTW0fSN2acEYxhg3yrUGXSkITnqn78jyY836Mbr3leNBRCv9No1g/exec';
+    const CACHE_KEY = 'bg_initial_cache_v1';
 
-    // 전역 상태
     const state = {
       config: null,
       games: [],
       dates: [],
-      dateGamesCache: {}, // date -> games array
+      dateGamesCache: {},
       adminKey: sessionStorage.getItem('bg_admin_key') || '',
       isAdmin: false,
       adminReservations: [],
@@ -1295,10 +1272,6 @@
       el.style.display = 'block';
     }
 
-    /**
-     * Google Apps Script 웹앱 호출 함수
-     * CORS preflight 회피를 위해 text/plain 헤더로 JSON 문자열을 POST 전송
-     */
     async function callApi(action, args = [], options = {}) {
       const silent = !!options.silent;
       if (!silent) setLoading(true, options.loadingText);
@@ -1337,21 +1310,42 @@
     /* ============================================================
      *  초기화 및 화면 전환
      * ============================================================ */
-    window.addEventListener('DOMContentLoaded', async () => {
-      await initApp();
+    window.addEventListener('DOMContentLoaded', () => {
+      initApp();
     });
 
     async function initApp() {
+      // 1. 로컬 캐시가 있으면 로딩 대기 없이 즉시 렌더링
+      let hasCache = false;
       try {
-        const [config, games, dates] = await Promise.all([
-          callApi('getAppConfig', [], { loadingText: '대여소 정보를 불러오는 중...' }),
-          callApi('listGames', [], { silent: true }),
-          callApi('getReservableDates', [], { silent: true })
-        ]);
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (cached && cached.config && cached.games && cached.dates) {
+          state.config = cached.config;
+          state.games = cached.games;
+          state.dates = cached.dates;
+          applyConfigToUI();
+          renderHome();
+          populateDateSelectors();
+          renderGamesList();
+          renderReserveGameOptions(state.games);
+          hasCache = true;
+        }
+      } catch (e) {}
 
-        state.config = config;
-        state.games = games || [];
-        state.dates = dates || [];
+      // 2. 단일 통합 API(getInitialData)로 최신 데이터 동기화
+      try {
+        const initData = await callApi('getInitialData', [], {
+          silent: hasCache,
+          loadingText: '대여소 정보를 불러오는 중...'
+        });
+
+        state.config = initData.config;
+        state.games = initData.games || [];
+        state.dates = initData.dates || [];
+
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(initData));
+        } catch (e) {}
 
         applyConfigToUI();
         renderHome();
@@ -1359,21 +1353,21 @@
         renderGamesList();
         renderReserveGameOptions(state.games);
 
-        // 세션에 관리자 키가 남아있으면 자동 검증
         if (state.adminKey) {
-          try {
-            const chk = await callApi('checkAdmin', [state.adminKey], { silent: true, suppressGlobalError: true });
-            if (chk && chk.isAdmin) {
-              state.isAdmin = true;
-              showAdminDashboard();
-            } else {
+          callApi('checkAdmin', [state.adminKey], { silent: true, suppressGlobalError: true })
+            .then(chk => {
+              if (chk && chk.isAdmin) {
+                state.isAdmin = true;
+                showAdminDashboard();
+              } else {
+                state.adminKey = '';
+                sessionStorage.removeItem('bg_admin_key');
+              }
+            })
+            .catch(() => {
               state.adminKey = '';
               sessionStorage.removeItem('bg_admin_key');
-            }
-          } catch (e) {
-            state.adminKey = '';
-            sessionStorage.removeItem('bg_admin_key');
-          }
+            });
         }
       } catch (e) {
         console.error('초기화 실패:', e);
@@ -1695,7 +1689,6 @@
           rentalDate
         }], { loadingText: '예약을 등록하는 중...', suppressGlobalError: true });
 
-        // 캐시 무효화
         delete state.dateGamesCache[rentalDate];
 
         alertBox.className = 'alert-box alert-success';
@@ -1708,7 +1701,6 @@
         `;
         alertBox.style.display = 'block';
 
-        // 조회 화면 입력값 자동 채우기 편의 제공
         document.getElementById('myGrade').value = grade;
         document.getElementById('myClass').value = cls;
         document.getElementById('myNumber').value = num;
@@ -1800,9 +1792,7 @@
         alert('예약이 취소되었습니다.');
         state.dateGamesCache = {};
         await lookupMyReservations();
-      } catch (err) {
-        // 전역 오류 배너로 표시됨
-      }
+      } catch (err) {}
     }
 
     /* ============================================================
@@ -1877,7 +1867,6 @@
       }
     }
 
-    /* --- 관리자: 예약 관리 --- */
     function resetAdminResFilter() {
       document.getElementById('admResDate').value = '';
       document.getElementById('admResStatus').value = '';
@@ -1939,7 +1928,7 @@
         await callApi('adminUpdateReservationStatus', [reservationId, nextStatus, note, state.adminKey], {
           loadingText: `예약 상태를 '${nextStatus}'(으)로 변경 중...`
         });
-        await refreshAdminAll();
+        await loadAdminReservations();
       } catch (e) {}
     }
 
@@ -1959,7 +1948,6 @@
       } catch (e) {}
     }
 
-    /* --- 관리자: 대여/반납 & 구성품 점검 --- */
     function resetAdminRentFilter() {
       document.getElementById('admRentDate').value = '';
       document.getElementById('admRentStatus').value = '';
@@ -2057,7 +2045,6 @@
       } catch (err) {}
     }
 
-    /* --- 관리자: 미반납 내역 --- */
     async function loadAdminOverdue(silent = false) {
       try {
         const rows = await callApi('adminListOverdueRentals', [state.adminKey], { silent });
@@ -2087,11 +2074,17 @@
       } catch (e) {}
     }
 
-    /* --- 관리자: 보드게임 등록/수정/삭제 & 재고 관리 --- */
     async function reloadGamesData(silent = false) {
       const games = await callApi('listGames', [], { silent });
       state.games = games || [];
       state.dateGamesCache = {};
+      try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (cached) {
+          cached.games = state.games;
+          localStorage.setItem(CACHE_KEY, JSON.stringify(cached));
+        }
+      } catch (e) {}
       renderHome();
       renderGamesList();
       renderAdminGamesTable();
